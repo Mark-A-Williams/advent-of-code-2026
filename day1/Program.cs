@@ -1,21 +1,15 @@
 ﻿var lines = File.ReadAllLines("../inputs/1.txt");
 
-var top3 = lines
+var ordered = lines
     .Select(int.Parse)
     .GroupBy(o => o)
     .OrderByDescending(o => o.Count())
-    .Take(3)
     .Select(o => o.Key)
     .ToArray();
 
-Console.WriteLine(top3[0] * top3[1] * top3[2]);
+var part1Result = ordered[0] * ordered[1] * ordered[2];
 
-var bottom3 = lines
-    .Select(int.Parse)
-    .GroupBy(o => o)
-    .OrderBy(o => o.Count())
-    .Take(3)
-    .Select(o => o.Key)
-    .ToArray();
+Console.WriteLine($"Part 1 result: {part1Result}");
 
-Console.WriteLine(bottom3[0] * bottom3[1] * bottom3[2]);
+var part2Result = ordered[^1] * ordered[^2] * ordered[^3];
+Console.WriteLine($"Part 2 result: {part2Result}");
