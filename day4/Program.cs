@@ -9,8 +9,10 @@ stopwatch.Stop();
 Console.WriteLine($"Part 1 result: {part1Result} ({stopwatch.ElapsedMilliseconds}ms elapsed)");
 
 stopwatch.Restart();
+var dasMegaBarcode = string.Concat(barcodes);
+var part2Result = GetFewestPossibleInstructionsForBarcode(dasMegaBarcode);
 stopwatch.Stop();
-Console.WriteLine($"Part 2 result: {null} ({stopwatch.ElapsedMilliseconds}ms elapsed)");
+Console.WriteLine($"Part 2 result: {part2Result} ({stopwatch.ElapsedMilliseconds}ms elapsed)");
 
 static int GetFewestPossibleInstructionsForBarcode(string barcode)
 {
