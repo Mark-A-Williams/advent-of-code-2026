@@ -1,23 +1,23 @@
 ﻿using System.Diagnostics;
 
 var input = File.ReadAllText("../inputs/5.txt");
+var instructions = GetInstructionsFromInput(input);
 
 Stopwatch stopwatch = new();
 stopwatch.Start();
 
-var part1Result = GetSumOfOutputsReachableInAtMostThreeInstructions(input);
+var part1Result = GetSumOfOutputsReachableInAtMostThreeInstructions(instructions);
 stopwatch.Stop();
 Console.WriteLine($"Part 1 result: {part1Result} ({stopwatch.ElapsedMilliseconds}ms elapsed)");
 
 stopwatch.Restart();
-var part2Result = 0;
+
+var part2Result = GetAllReachableNumbers(instructions).Sum();
 stopwatch.Stop();
 Console.WriteLine($"Part 2 result: {part2Result} ({stopwatch.ElapsedMilliseconds}ms elapsed)");
 
-static int GetSumOfOutputsReachableInAtMostThreeInstructions(string input)
+static int GetSumOfOutputsReachableInAtMostThreeInstructions(List<Instruction> instructions)
 {
-    var instructions = GetInstructionsFromInput(input);
-
     var start = "0";
     var outcomesAfterOneInstruction = instructions.Select(o => o.ApplyTo(start)).ToHashSet();
     var outcomesAfterTwoInstructions = outcomesAfterOneInstruction.SelectMany(x => instructions.Select(o => o.ApplyTo(x))).ToHashSet();
@@ -25,12 +25,35 @@ static int GetSumOfOutputsReachableInAtMostThreeInstructions(string input)
 
     var allOutcomes = outcomesAfterOneInstruction.Concat(outcomesAfterTwoInstructions).Concat(outcomesAfterThreeInstructions).Select(int.Parse).ToHashSet();
 
-    // foreach (var outcome in allOutcomes.Order())
-    // {
-    //     Console.WriteLine(outcome);
-    // }
-
     return allOutcomes.Sum();
+}
+
+HashSet<int> GetAllReachableNumbers(List<Instruction> instructions)
+{
+    HashSet<int> knownReachableNumbers = [0];
+    bool continueLooping;
+    do
+    {
+        var countBefore = knownReachableNumbers.Count;
+
+        foreach (var number in knownReachableNumbers)
+        {
+            var reachableFromHere = GetAllNumbersReachableFromSource(number, instructions);
+            knownReachableNumbers = [.. knownReachableNumbers, .. reachableFromHere];
+        }
+
+        continueLooping = knownReachableNumbers.Count > countBefore;
+    }
+    while (continueLooping);
+
+    return knownReachableNumbers;
+}
+
+HashSet<int> GetAllNumbersReachableFromSource(int source, List<Instruction> instructions)
+{
+    var maxNumber = 9999;
+    var reachableNumbers = instructions.Select(i => i.ApplyTo(source.ToString())).Select(int.Parse);
+    return reachableNumbers.Where(o => o <= maxNumber).ToHashSet();
 }
 
 static List<Instruction> GetInstructionsFromInput(string input)
